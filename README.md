@@ -76,7 +76,9 @@ Independent critics caught and repaired unsupported wording in full-card drafts.
 Live-news coverage, production role usefulness and scheduled runs remain unverified.
 ChatGPT persistent upload encountered host authentication limits; its card preview
 worked, but durable saving across chats remains unconfirmed. Earlier installed-host
-workflow tests used 2.0.1; the 2.1.0 source changes require their own host checks.
+workflow tests used 2.0.1. Version 2.1.0 passed fresh-context Codex fixture checks
+and independent full-suite review; live source retrieval and ChatGPT 2.1.0 remain
+unverified.
 The GitHub update does not republish the shared plugin or activate a schedule.
 See the dated [acceptance record](docs/ACCEPTANCE.md) for exact results and limits.
 
