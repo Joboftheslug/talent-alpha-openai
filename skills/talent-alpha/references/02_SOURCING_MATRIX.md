@@ -1,9 +1,9 @@
 # SOURCING MATRIX: TALENT ALPHA
 
 What each category pulls, how, and what it is allowed to claim. Add a new
-category by duplicating a row and its fetch/normalize step; every category
-must emit the same normalized shape (`references/EVENT_PIPELINE_SCHEMA.md` §1)
-so it merges into the same scanner and judge panel unmodified.
+ranked-event category by documenting its fetch/normalize step and provenance.
+Ranked events use EVENT_PIPELINE_SCHEMA.md; early/employee leads use the separate
+PUBLIC_SOURCE_RESEARCH.md contract and must never be forced into a layoff event.
 
 ## Category 1 of N: WARN Act layoffs and closures
 
@@ -88,10 +88,33 @@ dedupe) is labelled `Nd ago, outside the Nd window`. A Skeptic may still cite
 genuine staleness as a reason to drop a tier; that is a judgment call on the
 specific candidate, not an automatic rule.
 
-## Adding a third category
+## Layoffs.fyi discovery
 
-Duplicate the fetch and normalize steps for the new category (M&A, RTO
-mandates, exec departures, security breaches are natural next candidates).
-Every new source must emit `company` and `location` so the card never shows a
-nameless row, and must declare its provenance tier in this file before the
-scanner or judges see it.
+Check https://layoffs.fyi/ on every research run against the saved functions,
+industries and locations. Follow matching entries to original company statements,
+filings or credible reporting. A tracker row, its date and employee count are
+discovery leads; they do not establish affected teams or upgrade provenance.
+Deduplicate tracker, news and social coverage of the same event. If its dynamic
+table cannot be read, record inaccessible/partial coverage explicitly.
+
+## Public employee posts and early developments
+
+Execute the setup-driven plan in PUBLIC_SOURCE_RESEARCH.md on LinkedIn, X
+(including twitter.com) and Reddit. Search every active priority employer on
+each platform and discover additional employers through role/function searches.
+Public/indexed access only: no-result and could-not-check are different outcomes.
+
+Employee self-reports, anonymous/secondhand posts, acquisition uncertainty and
+undated leads remain in a separate untiered companion and verification queue.
+Reposts do not corroborate. Do not equate acquisition with redundancies, anxiety
+or availability. Record source links, affected functions/location, evidence status
+and separate event/publication/observation dates. Only independently supported
+workforce events meeting the original contract may proceed to ranked scoring.
+
+## Explicit historical intervals
+
+Use state.py select --start --end and checked build --period-start --period-end
+for inclusive user-specified intervals. Preserve the selector audit, ignore daily
+dedupe and retain daily history unchanged. Historical labels refer to period end.
+Publication dates alone cannot make an older development a current workforce
+event; retain old context separately and document new dated evidence explicitly.

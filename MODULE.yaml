@@ -1,6 +1,6 @@
 module: talent-alpha
 description: OpenAI-focused company-level recruiting research for ChatGPT and Codex, with independent judgments, checked cards and portable settings/history. The original n8n workflows remain legacy reference.
-version: 2.0.2
+version: 2.1.0
 stages: [capabilities, pull, dedupe, shortlist, join, judge, critic, checked-build, deliver]
 
 tiers:

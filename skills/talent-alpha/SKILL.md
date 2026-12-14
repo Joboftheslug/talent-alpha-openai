@@ -69,6 +69,13 @@ Create a unique `<workspace>/talent-alpha-runs/<RUN_DATE>-<role>/`, adding a suf
 if needed. Never overwrite an existing run. Optional pasted context goes verbatim
 in `inputs/braindump-<RUN_DATE>.md`.
 
+Before the ranked-event pull, follow `references/PUBLIC_SOURCE_RESEARCH.md`: generate
+one setup-driven plan for the selected scope, execute public/indexed LinkedIn, X,
+Reddit and layoffs.fyi checks, and save observations plus early signals. Include
+every active priority employer on all three social platforms and broader discovery.
+Keep this companion separate from the ranked pipeline. An empty ranked batch does
+not skip the companion or its independent critic.
+
 Use actual native web search according to `references/02_SOURCING_MATRIX.md`.
 Search the confirmed industries, functions, eligible locations and triggers.
 Respect disabled event types, company exclusions and remote geography. Skip the
@@ -88,8 +95,21 @@ Do not invent facts or replace unavailable research with estimates.
 
 The command drops seen IDs and events outside their windows: 3 days for layoffs
 and shutdowns, 7 for funding distress. History lives in the workspace, not the run
-folder. An empty new batch stops here, before agents. Distinguish no search results,
+folder. An empty new batch stops the ranked pipeline, but still completes the
+separately reviewed early companion and coverage. Distinguish no search results,
 seen IDs, stale events and filtered-out events using actual counts.
+
+For a user-requested historical interval, replace dedupe with the read-only selector:
+
+```text
+<python> "<plugin-root>/skills/talent-alpha/scripts/state.py" select --events "<run>/raw_events.json" --start "<START>" --end "<END>" --out "<run>/new_events.json" --audit "<run>/interval-audit.json"
+```
+
+Use inclusive UTC dates and preserve the audit. Pass both --period-start and
+--period-end to the checked build below; use END as the evaluation date in join
+and judge briefs. Historical selection ignores daily seen IDs and the checked
+build does not change daily history. Date-uncertain claims belong in the separate
+verification queue, not a dated workforce total. Add --historical to early review.
 
 ## 2. Scanner and deterministic join
 
@@ -107,8 +127,8 @@ the answers. Do not proceed on a partial/missing artifact.
 ```
 
 The join removes invented IDs and restores source facts. Report any drop count.
-If the trusted batch is empty, report no relevant new events, with no judges or
-history update.
+If the trusted batch is empty, report no relevant ranked events, with no ranked
+judges or ranked-history update. Continue early review and source coverage.
 
 ## 3. Independent judges
 
@@ -172,6 +192,14 @@ The retained integrations at https://github.com/Joboftheslug/talent-alpha-openai
 
 ## 6. Deliver and preserve continuity
 
+Complete the independent early-companion critic and daily-only record command in
+PUBLIC_SOURCE_RESEARCH.md even when there is no ranked card. Show dated workforce
+events, supported early developments, unverified/undated leads and older background
+as separate sections with distinct counts. Include actual coverage and access gaps.
+For all targets, group by supported affected country and department, retaining an
+unknown group; do not infer location or team from headquarters. Keep every ranked
+card on the checked-build path. A partial-source companion must say it is partial.
+
 Follow `references/DELIVERY.md`: export and inspect the bundle, prepare the
 artifact-hash manifest, observe the actual delivery result and run its checker.
 Report generation, preview/download and confirmed saving separately. For retry
@@ -202,4 +230,5 @@ until the user has saved the delivered file.
 OPENAI_RUNTIME.md describes host discovery and continuity; 00_SHARED_CORE.md
 defines shared honesty rules; 02_SOURCING_MATRIX.md defines evidence tiers;
 03_TARGETING_PLAYBOOK.md defines role criteria; EVENT_PIPELINE_SCHEMA.md defines
-the JSON contracts. All are in this skill's references directory.
+the JSON contracts; PUBLIC_SOURCE_RESEARCH.md defines source planning, early
+review and the separate 30-day ledger. All are in this skill's references directory.

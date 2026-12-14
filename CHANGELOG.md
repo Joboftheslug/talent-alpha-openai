@@ -3,6 +3,21 @@
 Notable changes to Talent Alpha. A version on `main` does not imply that a matching
 GitHub release ZIP or live account acceptance has been published.
 
+## [2.1.0] - 2026-12-14
+
+- Plan public/indexed LinkedIn, X/twitter.com and Reddit checks from saved targets,
+  including every active priority employer and broader role-based discovery.
+- Add layoffs.fyi discovery with original-source follow-through and explicit
+  no-result, inaccessible and deferred coverage.
+- Validate a separate untiered early companion with distinct event/publication/
+  observation dates, source origins and independent critic review.
+- Add 30-day unresolved-lead follow-up, material-update-only reporting and archived
+  origin tombstones; portability validates optional private settings/history.
+- Add inclusive historical selection and checked card periods without modifying
+  daily history. Preserve the existing ranked evidence and scoring pipeline.
+- Keep private organization settings and reports outside the repository/package.
+  Shared-plugin publication and scheduling remain separate operations.
+
 ## [2.0.2] - 2026-12-02
 
 - Rename the maintained repository to talent-alpha-openai and present Talent Alpha

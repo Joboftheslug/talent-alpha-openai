@@ -1,7 +1,7 @@
 # Acceptance status
 
-Version 2.0.2 targets ChatGPT and Codex with one engine. Its naming/distribution
-update preserves the 2.0.1 runtime and saved-data contracts. Claim support only for the
+Version 2.1.0 adds public-source planning, early-lead memory and historical periods.
+Earlier host results remain version-specific. Claim support only for the
 checks actually completed in the named host. A deterministic demo and a package
 validation are not end-to-end host acceptance.
 

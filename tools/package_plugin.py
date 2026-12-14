@@ -58,6 +58,7 @@ PACKAGE_FILES = (
         "skills/talent-alpha/references/03_TARGETING_PLAYBOOK.md",
         "skills/talent-alpha/references/EVENT_PIPELINE_SCHEMA.md",
         "skills/talent-alpha/references/OPENAI_RUNTIME.md",
+        "skills/talent-alpha/references/PUBLIC_SOURCE_RESEARCH.md",
         "skills/talent-alpha/references/DELIVERY.md",
         "skills/talent-alpha/references/GROUNDING_EXAMPLES.md",
         "skills/talent-alpha/references/content-schemas/card.content-schema.json",
@@ -67,6 +68,7 @@ PACKAGE_FILES = (
         "skills/talent-alpha/scripts/continuity.py",
         "skills/talent-alpha/scripts/delivery.py",
         "skills/talent-alpha/scripts/render.py",
+        "skills/talent-alpha/scripts/research.py",
         "skills/talent-alpha/scripts/runlog.py",
         "skills/talent-alpha/scripts/runtime.py",
         "skills/talent-alpha/scripts/state.py",
@@ -132,6 +134,7 @@ def validate(root):
             f"skills/talent-alpha/references/{name}.md"
             for name in (
                 "OPENAI_RUNTIME",
+                "PUBLIC_SOURCE_RESEARCH",
                 "DELIVERY",
                 "GROUNDING_EXAMPLES",
                 "00_SHARED_CORE",
@@ -145,6 +148,7 @@ def validate(root):
             f"skills/talent-alpha/scripts/{script}.py"
             for script in (
                 "render",
+                "research",
                 "state",
                 "targets",
                 "runtime",

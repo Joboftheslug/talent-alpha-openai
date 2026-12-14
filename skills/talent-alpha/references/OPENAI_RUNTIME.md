@@ -71,3 +71,15 @@ uses the actual UTC build time (the legacy run_date field). History first_seen_a
 last_run_at and 30-day pruning also use actual processing time. A historical
 fixture is not a frozen host clock. Record build_started_at and build_finished_at
 from the actual UTC clock immediately around the checked build for acceptance.
+
+
+## Public-source research resources
+
+The package includes scripts/research.py and references/PUBLIC_SOURCE_RESEARCH.md.
+Use actual native web/search tools for its plan; it does not provide authenticated
+LinkedIn/X/Reddit access. Record indexing, sign-in and dynamic-table limits. Never
+claim complete source access from a successful query or a runtime READY flag.
+Private research settings and early history live alongside the saved profile,
+are optional validated continuity files, and remain outside the installed package.
+A fresh read-only companion critic is required even for no-ranked-event runs.
+Explicit historical reviews and builds never update daily ledgers.

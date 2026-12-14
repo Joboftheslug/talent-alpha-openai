@@ -17,6 +17,8 @@ REQUIRED = (
     "skills/talent-alpha/scripts/render.py",
     "skills/talent-alpha/scripts/state.py",
     "skills/talent-alpha/scripts/targets.py",
+    "skills/talent-alpha/scripts/research.py",
+    "skills/talent-alpha/references/PUBLIC_SOURCE_RESEARCH.md",
     "skills/talent-alpha/references/EVENT_PIPELINE_SCHEMA.md",
     "skills/talent-alpha/references/OPENAI_RUNTIME.md",
     "skills/talent-alpha/references/00_SHARED_CORE.md",

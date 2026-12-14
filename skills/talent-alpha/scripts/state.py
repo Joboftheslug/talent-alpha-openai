@@ -62,6 +62,7 @@ import datetime
 import json
 import os
 import tempfile
+from pathlib import Path
 
 import runlog
 
@@ -146,6 +147,111 @@ def write_state_atomic(path, data):
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
         raise
+
+
+def period_date(value):
+    """An explicit interval bound is a canonical ISO calendar date."""
+    if type(value) is datetime.date:
+        return value
+    try:
+        parsed = datetime.date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise ValueError("period bounds must be dates as YYYY-MM-DD") from None
+    if parsed.isoformat() != value:
+        raise ValueError("period bounds must be dates as YYYY-MM-DD")
+    return parsed
+
+
+def period_bounds(start, end):
+    if start is None or end is None:
+        raise ValueError("both period start and end are required")
+    start, end = period_date(start), period_date(end)
+    if start > end:
+        raise ValueError("period start must be on or before end")
+    return start, end
+
+
+def separate_paths(inputs, outputs):
+    """Reject lexical, symlink and existing hard-link output aliases."""
+    inputs, outputs = [Path(p) for p in inputs], [Path(p) for p in outputs]
+    for index, output in enumerate(outputs):
+        for other in inputs + outputs[:index]:
+            if output.resolve() == other.resolve() or (
+                output.exists() and other.exists() and output.samefile(other)
+            ):
+                raise ValueError(
+                    "outputs must be separate from each other and from input/state files"
+                )
+
+
+def protect_history_output(path):
+    """The selector has no state input, so protect recognizable history outputs."""
+    path = Path(path)
+    name = path.name.casefold().rstrip(" .")
+    if name in {
+        "onepromptman-profile.md",
+        "talent-alpha-targets.json",
+        "talent-alpha-research-settings.json",
+        "talent-alpha-early-state.json",
+    } or name.startswith(("talent-alpha-state", "talent-alpha-n8n-config")):
+        raise ValueError(
+            "historical output must not replace saved settings or state/history"
+        )
+    if path.is_file():
+        try:
+            value = json.loads(path.read_text(encoding="utf-8"))
+        except (UnicodeError, json.JSONDecodeError):
+            return
+        if isinstance(value, dict) and ("seen_events" in value or "leads" in value):
+            raise ValueError("historical output must not replace a daily state file")
+
+
+def cmd_select(args):
+    """Select an inclusive historical interval without consulting daily memory."""
+    start, end = period_bounds(args.start, args.end)
+    separate_paths([args.events], [args.out, args.audit])
+    for path in (args.out, args.audit):
+        protect_history_output(path)
+    with open(args.events, "r", encoding="utf-8") as source:
+        events = json.load(source)
+    if not isinstance(events, list):
+        raise TypeError("raw events must be an array")
+    selected, excluded, batch_ids = [], [], set()
+    for index, event in enumerate(events):
+        event_id = event.get("event_id") if isinstance(event, dict) else None
+        reason = None
+        if not isinstance(event_id, str) or not event_id.strip():
+            reason = "invalid_event"
+        elif event_id in batch_ids:
+            reason = "duplicate_id"
+        else:
+            batch_ids.add(event_id)
+            try:
+                published = parse_timestamp(event.get("published_at")).date()
+            except (TypeError, ValueError, OverflowError):
+                reason = "invalid_date"
+            else:
+                if not start <= published <= end:
+                    reason = "outside_period"
+                elif published > utc_today():
+                    reason = "future_date"
+        if reason:
+            excluded.append({"index": index, "event_id": event_id, "reason": reason})
+        else:
+            selected.append(event)
+    audit = {
+        "period": {"start": start.isoformat(), "end": end.isoformat()},
+        "input_count": len(events),
+        "selected_count": len(selected),
+        "excluded": excluded,
+    }
+    write_state_atomic(args.out, selected)
+    write_state_atomic(args.audit, audit)
+    print(
+        f"select: {len(events)} pulled, {len(selected)} selected, "
+        f"{len(excluded)} excluded; {start} through {end} inclusive (UTC); "
+        "daily state unchanged"
+    )
 
 
 def cmd_dedupe(args):
@@ -258,6 +364,17 @@ def main(argv=None):
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     sub = ap.add_subparsers(dest="cmd", required=True)
+
+    historical = sub.add_parser(
+        "select",
+        help="Select an inclusive UTC period without daily dedupe or history writes.",
+    )
+    historical.add_argument("--events", required=True)
+    historical.add_argument("--start", required=True)
+    historical.add_argument("--end", required=True)
+    historical.add_argument("--out", required=True)
+    historical.add_argument("--audit", required=True)
+    historical.set_defaults(func=cmd_select)
 
     d = sub.add_parser(
         "dedupe", help="Filter raw pulled events against the state file."

@@ -12,14 +12,19 @@ import tempfile
 from pathlib import Path, PureWindowsPath
 
 from render import CONTENT_SCHEMA, config_problems, load, schema_problems
+from research import EARLY_STATE, SETTINGS
 
 
 def validate_state_name(name):
     """Settings and generated config names can never hold event history."""
-    leaf = PureWindowsPath(name).name.casefold()
-    if leaf in {"onepromptman-profile.md", "talent-alpha-targets.json"} or (
-        leaf.startswith("talent-alpha-n8n-config") and leaf.endswith(".json")
-    ):
+    # Win32 treats trailing dots/spaces as the same filename.
+    leaf = PureWindowsPath(name).name.rstrip(". ").casefold()
+    if leaf in {
+        "onepromptman-profile.md",
+        "talent-alpha-targets.json",
+        SETTINGS,
+        EARLY_STATE,
+    } or (leaf.startswith("talent-alpha-n8n-config") and leaf.endswith(".json")):
         raise ValueError("stateFile collides with settings or a generated config")
 
 

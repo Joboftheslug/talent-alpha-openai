@@ -1,11 +1,18 @@
 # Talent Alpha for ChatGPT and Codex
 
-![Version](https://img.shields.io/badge/version-2.0.2-blue)
+![Version](https://img.shields.io/badge/version-2.1.0-blue)
 [![CI](https://github.com/Joboftheslug/talent-alpha-openai/actions/workflows/ci.yml/badge.svg)](https://github.com/Joboftheslug/talent-alpha-openai/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **For recruiters and sourcers:** turn fresh company-level layoffs, closures and
 funding distress into a ranked research card for the role you are hiring.
+
+Version 2.1.0 also searches public/indexed **LinkedIn, X and Reddit employee posts**
+and checks **layoffs.fyi**, using your saved hiring targets and employer priorities.
+A separate untiered companion shows early developments, unverified reports and
+access gaps. Every priority employer is checked across all three platforms;
+role-led searches discover additional employers. Unresolved leads are watched for
+30 days and repeated only when materially changed.
 
 Each card gives you source links, why the signal matters, a suggested opener and
 relevant details from your own offer. It identifies companies worth investigating.
@@ -50,6 +57,14 @@ If delivery fails, ask **"Retry delivery of the last Talent Alpha card and setti
 The workflow checks and reuses the original files without rerunning research or
 changing history. Existing `talent-alpha` commands, `onepromptman-profile.md`, target
 registries and history filenames remain compatible with the renamed repository.
+Optional employer preferences and early-lead history live in
+`talent-alpha-research-settings.json` and `talent-alpha-early-state.json` beside
+your profile, and are included in validated continuity bundles when present.
+They never belong in Git or the plugin package.
+
+Ask for an explicit start/end period to rerun a historical report without changing
+daily history. Ranked workforce events, early developments, unverified claims and
+older background stay separate; sign-in/indexing gaps remain visible.
 
 ## What has been tested
 
@@ -60,8 +75,9 @@ Independent critics caught and repaired unsupported wording in full-card drafts.
 
 Live-news coverage, production role usefulness and scheduled runs remain unverified.
 ChatGPT persistent upload encountered host authentication limits; its card preview
-worked, but durable saving across chats remains unconfirmed. Version 2.0.2 updates
-presentation and packaging; the recorded installed-host workflow test used 2.0.1.
+worked, but durable saving across chats remains unconfirmed. Earlier installed-host
+workflow tests used 2.0.1; the 2.1.0 source changes require their own host checks.
+The GitHub update does not republish the shared plugin or activate a schedule.
 See the dated [acceptance record](docs/ACCEPTANCE.md) for exact results and limits.
 
 ## How it works

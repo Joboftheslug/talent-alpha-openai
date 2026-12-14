@@ -63,3 +63,14 @@ Acceptance records likewise require transcript review for context independence.
 n8n code, prompts and generated exports remain together and retain their original
 provider dependencies. Their regression checks still run. They are not packaged
 into the OpenAI plugin and are not evidence of OpenAI host acceptance.
+
+
+### Public-source research and historical intervals
+
+research.py emits saved-target queries and validates coverage and a separate early
+companion. Native host search performs retrieval; no social scraper or credential
+store is added. A digest-bound critic PASS gates daily-only early-history updates.
+continuity.py validates the optional organization/role-bound settings and ledger.
+state.py select and checked render.py build accept explicit inclusive periods;
+historical builds preserve daily event history and early reviews reject recording.
+See PUBLIC_SOURCE_RESEARCH.md for orchestration and uncertainty boundaries.

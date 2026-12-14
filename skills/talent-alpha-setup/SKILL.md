@@ -15,7 +15,7 @@ Use the host's user-input tool when available, otherwise ordinary conversation. 
 
 ## 0. Read existing settings
 
-Inspect onepromptman-profile.md and talent-alpha-targets.json in the chosen working folder. Reuse the confirmed organization and roles, and resume any setup_incomplete marker rather than restarting the interview. If a settings-and-history bundle is supplied, follow the execution guide's inspect/confirm/restore flow into a new folder.
+Inspect onepromptman-profile.md, talent-alpha-targets.json and optional talent-alpha-research-settings.json in the chosen working folder. Reuse the confirmed organization and roles, and resume any setup_incomplete marker rather than restarting the interview. If a settings-and-history bundle is supplied, follow the execution guide's inspect/confirm/restore flow into a new folder.
 
 ## 1. Explain and check
 
@@ -63,10 +63,22 @@ asking them to invent the feed taxonomy. Confirm at least one source industry.
 Show one hypothetical fit and one non-fit for their role. For example, a local
 plant closure could justify researching process engineers; a funding announcement
 without evidence of workforce impact does not. Keep hypotheses distinct from
-news found during an actual run. Do not promise acquisition, executive-departure
-or expansion feeds that this build does not have.
+news found during an actual run. Acquisition/integration uncertainty and employee reports can be investigated using
+public/indexed LinkedIn, X (including twitter.com) and Reddit. They stay untiered
+until supported; acquisition itself does not prove redundancies or availability.
+Check layoffs.fyi and follow original evidence. Explain sign-in/indexing gaps and
+that no-result differs from could-not-check.
 
-Explain the three-day WARN window and seven-day funding-news window. In-session,
+Offer an optional employer watchlist tied to role IDs with high/normal priority
+and active status. High priorities are checked on all three social platforms every
+run, alongside broader discovery matched to the setup. Save only confirmed names;
+an empty list still produces role-based discovery. See the exact settings contract
+and plan validation in ../talent-alpha/references/PUBLIC_SOURCE_RESEARCH.md.
+
+Explain the three-day WARN window, seven-day funding-news and early-signal windows,
+and explicit inclusive historical intervals that preserve daily history. Unresolved
+early leads are watched for 30 days, archived without erasing dedupe tombstones,
+and repeated only on material new evidence. In-session,
 WARN searches are Reported unless the actual government source is read and supports a Filed classification. Geography and work arrangement are assessed from evidence, not inferred
 from a company's headquarters. An unclear affected function becomes a research
 question, not a claim that the source named it.
@@ -124,6 +136,13 @@ Organization/Brand/Hiring and other kits are preserved. It writes role-specific
 state paths and clears setup_incomplete only after successful validation. Fix
 reported setup errors; do not call an invalid export a finished setup.
 
+
+Before finishing, save the optional employer preferences in
+<workspace>/talent-alpha-research-settings.json, never in the installed plugin.
+Run research.py plan using the confirmed targets, optional settings and a valid
+current date window to validate the organization and role links; generating a plan
+does not execute searches. Keep talent-alpha-early-state.json independent from
+ranked-event state. Continuity includes both optional private files when present.
 
 ## 7. Finish and preserve continuity
 
