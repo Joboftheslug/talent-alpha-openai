@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "talent-alpha",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "description": "Company-level recruiting signal research for ChatGPT and Codex, with independent reviewers and checked HTML cards.",
   "author": {
     "name": "OnePromptMan"

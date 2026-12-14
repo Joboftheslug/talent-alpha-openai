@@ -6,6 +6,16 @@
   "required": ["run", "candidates"],
   "additionalProperties": false,
   "properties": {
+    "period": {
+      "type": "object",
+      "description": "Optional historical publication period; inclusive UTC dates. Daily builds omit it and retain their normal source windows.",
+      "required": ["start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "start": {"type": "string", "description": "Inclusive start date as YYYY-MM-DD."},
+        "end": {"type": "string", "description": "Inclusive end date as YYYY-MM-DD; also the evaluation date."}
+      }
+    },
     "run": {
       "type": "object",
       "required": ["author", "run_date", "company_name", "role_title", "role_location", "scanned_count", "window_note"],

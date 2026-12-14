@@ -48,6 +48,9 @@ from state import (
     age_in_days,
     parse_as_of,
     parse_timestamp,
+    period_bounds,
+    protect_history_output,
+    separate_paths,
     utc_today,
 )
 
@@ -157,6 +160,27 @@ def window_note_of(as_of):
         f"WARN: {WINDOW_DAYS['layoff']}d; funding news: "
         f"{WINDOW_DAYS['funding_distress']}d; ages as of {as_of.isoformat()}"
     )
+
+
+def historical_window_note(period):
+    return (
+        f"{period['start']} through {period['end']} inclusive (UTC); "
+        f"ages as of period end {period['end']}"
+    )
+
+
+def historical_age_label(days):
+    return "on period end" if days == 0 else f"{days}d before period end"
+
+
+def requested_period(args):
+    start, end = getattr(args, "period_start", None), getattr(args, "period_end", None)
+    if start is None and end is None:
+        return None
+    start, end = period_bounds(start, end)
+    if args.as_of is not None and args.as_of != end:
+        raise ValueError("--as-of must equal --period-end for a historical run")
+    return {"start": start.isoformat(), "end": end.isoformat()}
 
 
 def run_reference_time(as_of):
@@ -372,7 +396,8 @@ def cmd_reconcile(args):
                 if issues:
                     raise ValueError("; ".join(issues))
 
-    as_of = args.as_of or utc_today()
+    period = requested_period(args)
+    as_of = period_bounds(**period)[1] if period else args.as_of or utc_today()
     finals = []
     for a in advocate:
         # Coverage and field checks above already raised on any unknown id or missing key.
@@ -389,7 +414,11 @@ def cmd_reconcile(args):
                 "location": t["location"],
                 "employees_affected": t.get("employees_affected"),
                 "event_type": t["event_type"],
-                "event_age_label": age_label_of(age_days, t["event_type"]),
+                "event_age_label": (
+                    historical_age_label(age_days)
+                    if period
+                    else age_label_of(age_days, t["event_type"])
+                ),
                 "age_days": age_days,
                 "titles": a["titles"],
                 "tier": TIER_BY_RANK[blended],
@@ -432,10 +461,14 @@ def cmd_reconcile(args):
             "role_title": args.role_title,
             "role_location": args.role_location,
             "scanned_count": len(finals),
-            "window_note": window_note_of(as_of),
+            "window_note": historical_window_note(period)
+            if period
+            else window_note_of(as_of),
         },
         "candidates": finals,
     }
+    if period:
+        content["period"] = period
     dump(args.out, content)
     shown = sum(1 for f in finals if not f["held"])
     held = sum(1 for f in finals if f["held"])
@@ -641,6 +674,30 @@ def schema_problems(value, schema, path="card"):
 
 def validate_content(content, strict):
     problems = schema_problems(content, load(CONTENT_SCHEMA))
+    if not problems and "period" in content:
+        period = content["period"]
+        try:
+            start, end = period_bounds(**period)
+        except ValueError as exc:
+            problems.append(f"card.period: {exc}")
+        else:
+            if content["run"].get("evaluation_date") != period["end"]:
+                problems.append("historical evaluation_date must equal period end")
+            if content["run"]["window_note"] != historical_window_note(period):
+                problems.append(
+                    "historical window_note must match the inclusive period"
+                )
+            for candidate in content["candidates"]:
+                if candidate["age_days"] > (end - start).days:
+                    problems.append(
+                        f"candidate {candidate['id']!r}: age is outside the period"
+                    )
+                if candidate["event_age_label"] != historical_age_label(
+                    candidate["age_days"]
+                ):
+                    problems.append(
+                        f"candidate {candidate['id']!r}: historical age label differs"
+                    )
     if not problems:
         seen = set()
         for c in content["candidates"]:
@@ -680,6 +737,12 @@ def cmd_render(args):
     with open(args.template, "r", encoding="utf-8") as f:
         doc = f.read()
     validate_template(doc)
+    if content.get("period"):
+        doc = doc.replace("Overnight Talent Signals", "Historical Talent Signals")
+        doc = doc.replace(
+            'Ages count whole days to the evaluation date shown as "ages as of" in the count bar; Generated is the actual build time. A signal older than its source window says so on its tag.',
+            "The requested period includes both UTC dates. Ages count whole days to its end; Generated is the actual build time. Daily source windows do not apply to this historical card.",
+        )
 
     run = content["run"]
     doc = fill_slot(doc, "author", esc(run["author"]))
@@ -778,7 +841,11 @@ def cmd_render(args):
     doc = fill_slot(
         doc,
         "foot-left",
-        "Talent Alpha · overnight brief · WARN + funding-distress categories",
+        (
+            "Talent Alpha · historical brief · WARN + funding-distress categories"
+            if content.get("period")
+            else "Talent Alpha · overnight brief · WARN + funding-distress categories"
+        ),
     )
     doc = fill_slot(
         doc, "foot-right", "Sources travel untrusted · nothing sends automatically"
@@ -965,6 +1032,9 @@ def cmd_build(args):
     import state
     import validate_card
 
+    period = requested_period(args)
+    bounds = period_bounds(**period) if period else None
+    as_of = bounds[1] if bounds else args.as_of
     content_path, html_path = Path(args.out), Path(args.html)
     input_paths = [
         args.raw,
@@ -978,13 +1048,9 @@ def cmd_build(args):
     output_paths = [content_path, html_path]
     if args.sourcing_handoff:
         output_paths.append(content_path.with_name("sourcing-handoff.json"))
-    outputs = {path.resolve() for path in output_paths}
-    if len(outputs) != len(output_paths) or any(
-        Path(p).resolve() in outputs for p in input_paths
-    ):
-        raise ValueError(
-            "outputs must be separate from each other and from input/state files"
-        )
+    separate_paths(input_paths, output_paths)
+    for output_path in output_paths:
+        protect_history_output(output_path)
     raw = index_unique(load(args.raw), "event_id", "raw events")
     for candidate in load(args.trusted):
         event = raw.get(candidate.get("id"))
@@ -998,8 +1064,18 @@ def cmd_build(args):
             )
         issues = event_problems(
             dict(event, company=resolved_company(event, candidate.get("company"))),
-            args.as_of,
+            as_of,
         )
+        if bounds:
+            try:
+                published = parse_timestamp(event.get("published_at")).date()
+            except (TypeError, ValueError, OverflowError):
+                issues.append("invalid published_at for the requested period")
+            else:
+                if not bounds[0] <= published <= bounds[1]:
+                    issues.append("published_at is outside the requested period")
+                elif published > utc_today():
+                    issues.append("published_at is in the future")
         if issues:
             raise ValueError(
                 f"unusable source event {candidate['id']!r}: " + "; ".join(issues)
@@ -1007,7 +1083,7 @@ def cmd_build(args):
     profile = Path(args.profile).read_text(encoding="utf-8")
     leverage = validate_card.leverage_from_profile(profile)
     company_facts = validate_card.company_facts_from_profile(profile)
-    seen = state.load_state(args.state)["seen_events"]
+    seen = None if period else state.load_state(args.state)["seen_events"]
     if any(not text.strip() for text in (args.company_name, args.role_title)):
         raise ValueError(
             "company-name and role-title are required for a role-specific card"
@@ -1055,12 +1131,21 @@ def cmd_build(args):
             staged_outputs.append(staged_handoff)
         for staged, output in zip(staged_outputs, output_paths):
             os.replace(staged, output)
-    state.cmd_record(
-        argparse.Namespace(
-            candidates=str(content_path), state=args.state, max_age_days=MAX_AGE_DAYS
+    if period:
+        print(
+            f"build OK: {html_path}; historical period checked, daily state unchanged"
         )
-    )
-    print(f"build OK: {html_path}; state recorded after validation and verification")
+    else:
+        state.cmd_record(
+            argparse.Namespace(
+                candidates=str(content_path),
+                state=args.state,
+                max_age_days=MAX_AGE_DAYS,
+            )
+        )
+        print(
+            f"build OK: {html_path}; state recorded after validation and verification"
+        )
     if args.sourcing_handoff:
         print(f"Sourcing handoff for Noon and Juicebox: {output_paths[-1]}")
 
@@ -1184,6 +1269,10 @@ def main(argv=None):
         "--profile", required=True, help="The saved onepromptman-profile.md."
     )
     b.add_argument("--state", required=True)
+    b.add_argument(
+        "--period-start", help="Inclusive historical start date (YYYY-MM-DD)."
+    )
+    b.add_argument("--period-end", help="Inclusive historical end date (YYYY-MM-DD).")
     b.add_argument("--html", required=True, help="Final HTML card path.")
     b.add_argument(
         "--sourcing-handoff",

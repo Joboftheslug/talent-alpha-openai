@@ -33,6 +33,7 @@ from render import (
     resolved_company,
     validate_content,
 )
+from state import parse_timestamp, period_bounds, utc_today
 
 CARD_TEXT_FIELDS = ("why", "hook", "edge")
 
@@ -164,6 +165,8 @@ def check_card(
         findings.append(f"invalid judge records: {exc}")
         return findings, warnings, {"count": 0, "shown": 0, "held": 0, "top_tier": None}
 
+    period = card.get("period")
+    bounds = period_bounds(**period) if period else None
     candidate_ids = {c["id"] for c in card["candidates"]}
     for name, verdicts in (("advocate", adv_by_id), ("skeptic", skp_by_id)):
         for cid in sorted(candidate_ids - verdicts.keys()):
@@ -240,7 +243,7 @@ def check_card(
                 f"candidate {cid}: edge supplied but this kit has no saved leverage"
             )
 
-        if seen_events and c.get("id") in seen_events:
+        if not period and seen_events and c.get("id") in seen_events:
             findings.append(
                 f"candidate {cid}: this id is already in seen_events "
                 "(talent-alpha-state.json) -- the dedupe contract was violated, "
@@ -301,6 +304,26 @@ def check_card(
         if event is None:
             findings.append(f"candidate {cid}: id not present in the trusted pull")
         else:
+            if bounds:
+                try:
+                    published = parse_timestamp(event.get("published_at")).date()
+                except (ValueError, TypeError, OverflowError):
+                    findings.append(
+                        f"candidate {cid}: invalid publication date for period"
+                    )
+                else:
+                    if not bounds[0] <= published <= bounds[1]:
+                        findings.append(
+                            f"candidate {cid}: publication date outside period"
+                        )
+                    elif published > utc_today():
+                        findings.append(
+                            f"candidate {cid}: publication date is in the future"
+                        )
+                    if c["age_days"] != max(0, (bounds[1] - published).days):
+                        findings.append(
+                            f"candidate {cid}: age_days differs from the pull"
+                        )
             for field, event_key in (
                 ("company", "company"),
                 ("location", "location"),
@@ -482,7 +505,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     # one).
     state_path = pull_dir / "talent-alpha-state.json"
     seen_events: dict = {}
-    if state_path.exists():
+    if not card.get("period") and state_path.exists():
         seen_events = load(state_path).get("seen_events", {})
 
     findings, warnings, stats = check_card(

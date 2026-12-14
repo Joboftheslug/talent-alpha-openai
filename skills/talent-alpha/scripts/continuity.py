@@ -1,7 +1,8 @@
 """Export, inspect and restore confirmed settings and role history.
 
 Bundles are private runtime data. Restore always creates a new working folder;
-it never merges or overwrites another session. Only referenced state is included.
+it never merges or overwrites another session. Only referenced state and validated
+optional public-research settings/history are included.
 """
 
 import argparse
@@ -11,6 +12,7 @@ import shutil
 import tempfile
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
+from research import EARLY_STATE, SETTINGS, validate_leads, validate_settings
 from runtime import working_path
 from state import parse_timestamp
 from targets import prepare, validate_state_name
@@ -55,6 +57,11 @@ def source_path(work, name):
     if work not in result.resolve().parents:
         raise ValueError("state path escapes the working folder")
     return result
+
+
+def path_key(path):
+    """Recognize case and Win32 trailing-dot/space aliases before creating files."""
+    return tuple(part.rstrip(". ").casefold() for part in path.resolve().parts)
 
 
 def section(text, name):
@@ -171,14 +178,19 @@ def inventory(files):
                 active_expected = state
         if active_state != active_expected:
             raise ValueError("active state path differs from target registry")
-    allowed = {PROFILE} | ({TARGETS} if TARGETS in files else set()) | states
-    if states & {PROFILE, TARGETS}:
+    optional = {SETTINGS, EARLY_STATE} & files.keys()
+    allowed = {PROFILE} | ({TARGETS} if TARGETS in files else set()) | states | optional
+    if states & {PROFILE, TARGETS, SETTINGS, EARLY_STATE}:
         raise ValueError("state paths must not replace settings")
     if len({s.casefold() for s in states}) != len(states):
         raise ValueError("state path collision")
     for state in states:
         safe_name(state)
         validate_state_name(state)
+    if SETTINGS in files:
+        validate_settings(json.loads(files[SETTINGS]), organization, roles)
+    if EARLY_STATE in files:
+        validate_leads(json.loads(files[EARLY_STATE]), organization, roles)
     return organization, roles, details, states, allowed
 
 
@@ -214,7 +226,14 @@ def export(work, output):
     registry = source_path(work, TARGETS)
     if registry.exists():
         files[TARGETS] = read_text(registry)
+    for name in (SETTINGS, EARLY_STATE):
+        path = source_path(work, name)
+        if path.exists():
+            files[name] = read_text(path)
     organization, roles, _, states, _ = inventory(files)
+    protected = {PROFILE, TARGETS, SETTINGS, EARLY_STATE} | states
+    if any(path_key(output) == path_key(source_path(work, name)) for name in protected):
+        raise ValueError("export destination aliases settings or history")
     for name in states:
         path = source_path(work, name)
         files[name] = (

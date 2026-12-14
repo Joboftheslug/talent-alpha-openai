@@ -27,6 +27,8 @@ evals/results/
 talent-alpha-runs/
 talent-alpha-n8n-config*.json
 talent-alpha-targets.json
+talent-alpha-research-settings.json
+talent-alpha-early-state.json
 talent-alpha-state-*.json
 
 # Fictional first-run output

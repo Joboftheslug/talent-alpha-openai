@@ -93,3 +93,18 @@ repeated events. Duplicate IDs or namespaces are rejected by the exporter.
 An optional `stateFile` preserves a custom plugin state path when importing an
 existing profile. n8n ignores it and uses stateNamespace. Different roles must
 not share the same plugin state file.
+
+
+## Optional public-research files
+
+Beside the profile, talent-alpha-research-settings.json stores schema_version=1,
+the exact organization and an employers array. Each employer has name,
+priority (high/normal), nonempty role_ids and active (boolean). An empty array
+still enables broader discovery. See skills/talent-alpha/references/PUBLIC_SOURCE_RESEARCH.md
+for the exact contract and plan command. Do not store private watchlists in Git.
+
+The separate talent-alpha-early-state.json stores organization-bound, 30-day
+unresolved leads and archived origin tombstones. It is not a ranked-event stateFile.
+Both files are optional validated continuity exports. Existing bundles work without
+them; exports never include arbitrary workspace files. Role removal requires
+explicitly migrating/removing its references in employer preferences and early history.

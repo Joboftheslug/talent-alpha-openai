@@ -70,3 +70,26 @@ three or more MED exist. LOW findings are advisory and never return a file on th
 Findings name the exact slot or line; a finding the producer cannot locate is a wasted lap. You do not write to the
 artifact, the run folder, or the profile. You hold no shell: whatever a script must say
 about the artifact (a verify report, a test run) the orchestrator runs and hands you.
+
+
+## Early companion review
+
+When assigned an early companion instead of a ranked verdict, read
+skills/talent-alpha/references/PUBLIC_SOURCE_RESEARCH.md. Review the source plan,
+observations, signal inputs and early-review.json against actual source evidence.
+Do not apply S/A/B/C or Filed/Reported labels to unverified employee assertions.
+Check all named priority employers across LinkedIn, X/twitter.com and Reddit;
+role-led discovery and layoffs.fyi; explicit missing/inaccessible checks; fit and
+exclusions for every claimed target; source-supported affected functions/country;
+event/publication/observation dates; original-source independence; no re-reporting
+of stale/reposted claims; no acquisition-to-redundancy or company-to-person leaps.
+A completed indexed search is not full platform access. Critic PASS does not turn
+an inaccessible original into verified evidence. Unknown dates/functions/locations
+are permitted explicit unknowns in this companion, not invented filler.
+
+Return the normal report and, only on PASS, the exact early-review.json digest in
+{"status":"PASS","review_digest":"..."}. The coordinator saves this separate
+verdict; you remain read-only. Missing material coverage must be visibly partial;
+an early-only run still requires this review. Any misdated, unsupported or wrongly
+promoted claim is HIGH; any hidden access gap or claimed complete scan of deferred
+sources is HIGH. Structural validation cannot replace this evidence review.
