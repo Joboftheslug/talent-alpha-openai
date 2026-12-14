@@ -100,7 +100,9 @@ def url(value):
             query = []
     elif host in {"linkedin.com", "www.linkedin.com"}:
         host = "www.linkedin.com"
-        activity = re.search(r"(?:activity-|urn:li:activity:)(\d+)", path)
+        activity = re.search(
+            r"(?:activity-|urn:li:activity:)(\d{10,})(?:-[A-Za-z0-9]+)?$", path
+        )
         if activity:
             path = "/feed/update/urn:li:activity:" + activity[1]
         query = [
@@ -430,6 +432,10 @@ def facts(signal):
     return result
 
 
+def version(signal):
+    return digest({"facts": facts(signal), "published_date": signal["published_date"]})
+
+
 def origins(signal):
     return sorted({url(source["origin"]) for source in signal["sources"]})
 
@@ -448,7 +454,7 @@ def validate_leads(state, organization=None, role_ids=None):
         raise ValueError("early state organization differs from targets")
     for key, record in state["leads"].items():
         text(key)
-        if not isinstance(record, dict) or set(record) != {
+        if not isinstance(record, dict) or set(record) - {"versions"} != {
             "signal",
             "first_observed",
             "last_material",
@@ -469,6 +475,16 @@ def validate_leads(state, organization=None, role_ids=None):
         for origin in record["origins"]:
             url(origin)
         signal = record["signal"]
+        if "versions" in record:
+            strings(record["versions"], nonempty=True)
+            if (
+                any(
+                    not re.fullmatch(r"[0-9a-f]{64}", item)
+                    for item in record["versions"]
+                )
+                or version(signal) not in record["versions"]
+            ):
+                raise ValueError("invalid early lead versions")
         validate_signals(
             [signal],
             role_ids if role_ids is not None else signal["target_ids"],
@@ -496,6 +512,7 @@ def update_leads(state, signals, as_of, organization):
         raise ValueError("cannot record older runs over newer early history")
     for record in leads.values():
         record["origins"] = sorted({url(origin) for origin in record["origins"]})
+        record.setdefault("versions", [version(record["signal"])])
         if day(record["expires_on"]) <= current:
             record["status"] = "archived"
     report_ids = []
@@ -521,6 +538,13 @@ def update_leads(state, signals, as_of, organization):
             raise ValueError("lead ID belongs to another company")
         material = record is None or (
             bool(incoming)
+            and version(signal) not in record["versions"]
+            and (
+                signal["published_date"] is None
+                or record["signal"]["published_date"] is None
+                or day(signal["published_date"])
+                >= day(record["signal"]["published_date"])
+            )
             and facts(signal) != facts(record["signal"])
             and signal["event_date"] is not None
             and (
@@ -530,6 +554,17 @@ def update_leads(state, signals, as_of, organization):
         )
         if record:
             record["origins"] = sorted(set(record["origins"]) | incoming)
+            old_roles = set(record["signal"]["target_ids"])
+            record["signal"]["target_ids"] = sorted(
+                old_roles | set(signal["target_ids"])
+            )
+            if (
+                set(signal["target_ids"]) - old_roles
+                and signal["fit_reason"] != record["signal"]["fit_reason"]
+            ):
+                record["signal"]["fit_reason"] += (
+                    " Additional target assessment: " + signal["fit_reason"]
+                )
         if material:
             if record:
                 signal["target_ids"] = sorted(
@@ -547,6 +582,9 @@ def update_leads(state, signals, as_of, organization):
                 "last_material": as_of,
                 "expires_on": (current + timedelta(days=30)).isoformat(),
                 "status": "active",
+                "versions": sorted(
+                    set(record["versions"] if record else []) | {version(signal)}
+                ),
                 "origins": sorted(
                     incoming | (set(record["origins"]) if record else set())
                 ),

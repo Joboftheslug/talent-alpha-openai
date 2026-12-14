@@ -179,8 +179,9 @@ original evidence, including a verified update at an existing original URL. The
 critic checks substance. Reordering lists, tracking-query URL variants, and X/
 Twitter aliases do not count as new evidence. Previously linked roles are retained
 when one selected role receives a material update.
-Expired entries are archived, with origin tombstones retained so stale claims do
-not become new again. A genuine new sourced development can reopen a lead. Do not
+Newly matched target links are saved without repeating a claim or extending its
+watch. Expired entries are archived, with origin and evidence-version tombstones
+retained so older versions cannot replace newer evidence or become new again. A genuine new sourced development can reopen a lead. Do not
 prune tombstones as if they were daily ranked-event history. Settings and ledger
 are optional private continuity files, organization/role validated, never packaged
 or committed. Removing roles requires explicitly migrating their saved lead links.
